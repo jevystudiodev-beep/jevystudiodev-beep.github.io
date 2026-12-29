@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prestação de contas 💰</title>
+<meta name="description" content="Prestação de contas da vaquinha: o que entrou, o que foi gasto e quem deve a quem. Feito com o app Festa Fácil.">
+<meta property="og:title" content="💰 Prestação de contas da vaquinha">
+<meta property="og:description" content="O que entrou, o que foi gasto e quem deve a quem.">
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#2A3150; --card:#384066; --alt:#313859; --pink:#FF6B8B; --green:#5ED8A8; --red:#FF7B6B; --amber:#F5B14C; --text:#fff; --muted:#A9B0CC; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:20px 16px 40px; }
+  main { max-width:520px; margin:0 auto; }
+  .hero { border-radius:28px; padding:24px 20px; background:linear-gradient(135deg,#3FCB91,#1E8F6A); box-shadow:0 16px 50px rgba(0,0,0,.3); }
+  .hero .k { font-weight:700; font-size:13px; letter-spacing:.5px; opacity:.9; }
+  .hero .v { font-weight:800; font-size:36px; margin-top:2px; }
+  .hero .t { font-weight:700; font-size:16px; margin-top:4px; opacity:.95; }
+  .hero .d { font-size:14px; opacity:.85; margin-top:2px; }
+  .bar { height:10px; background:rgba(255,255,255,.25); border-radius:5px; overflow:hidden; margin-top:14px; }
+  .bar i { display:block; height:10px; background:#fff; border-radius:5px; }
+  .tiles { display:flex; gap:10px; margin-top:14px; }
+  .tile { flex:1; background:rgba(255,255,255,.18); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:18px; } .tile span { font-size:12px; opacity:.9; }
+  h2 { font-size:15px; color:var(--muted); font-weight:700; margin:26px 4px 10px; text-transform:uppercase; letter-spacing:.4px; }
+  .card { background:var(--card); border-radius:22px; padding:6px 16px; }
+  .row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+  .row:last-child { border-bottom:0; }
+  .row .em { font-size:22px; width:28px; text-align:center; }
+  .row .main { flex:1; min-width:0; }
+  .row .n { font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .row .amt { font-weight:800; font-size:15px; white-space:nowrap; }
+  .dots { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+  .dots i { width:10px; height:10px; border-radius:50%; background:var(--alt); display:inline-block; }
+  .dots i.p { background:var(--green); } .dots i.l { background:var(--red); }
+  .g { color:var(--green); } .r { color:var(--red); } .m { color:var(--muted); }
+  .done { opacity:.55; }
+  .note { color:var(--muted); font-size:13px; line-height:1.5; margin:10px 4px 0; }
+  .promo { margin-top:30px; background:var(--card); border-radius:22px; padding:18px; font-size:14px; color:var(--muted); line-height:1.5; text-align:center; }
+  .promo a { display:inline-block; margin-top:10px; color:var(--pink); font-weight:800; text-decoration:none; font-size:15px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div id="invalid" class="hero hidden" style="background:linear-gradient(135deg,#FF7BA0,#B03A7A); text-align:center">
+    <div style="font-size:56px">💰</div>
+    <div class="t">Link da prestação de contas</div>
+    <div class="d">Este link está incompleto. Peça para quem organizou a vaquinha reenviar a mensagem.</div>
+  </div>
+  <div id="app" class="hidden"></div>
+
+  <div class="promo">
+    Contas feitas com o <b>Festa Fácil</b>: vaquinha, divisão de gastos, convites pelo WhatsApp, checklist e quanto comprar. Grátis para Android.<br>
+    <a href="https://play.google.com/store/apps/details?id=com.jevystudio.festafacil">Baixar na Google Play ›</a>
+  </div>
+</main>
+
+<script>
+// Os dados vêm depois do "#" do endereço: essa parte NUNCA é enviada ao servidor.
+// Tudo é decodificado aqui, no seu celular. Esta página não guarda nem envia nada.
+(function () {
+  var KEY = 'festafacil-amigo-secreto';
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function utf8(s) { return Array.from(new TextEncoder().encode(s)); }
+  function unb64(s) {
+    var out = [], buf = 0, bits = 0;
+    for (var i = 0; i < s.length; i++) {
+      var v = B64.indexOf(s[i]); if (v < 0) continue;
+      buf = (buf << 6) | v; bits += 6;
+      if (bits >= 8) { bits -= 8; out.push((buf >> bits) & 255); }
+    }
+    return out;
+  }
+  function decode(code) {
+    try {
+      if (code.indexOf('c1.') !== 0) return null;
+      var k = utf8(KEY), b = unb64(code.slice(3)).map(function (x, i) { return x ^ k[i % k.length]; });
+      var d = JSON.parse(new TextDecoder().decode(new Uint8Array(b)));
+      return d && typeof d.t === 'string' && Array.isArray(d.e) ? d : null;
+    } catch (e) { return null; }
+  }
+  function brl(c) { return (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  // Monta elementos só com textContent (nada do link vira HTML)
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function row(emoji, name, sub, amount, amountCls, extra) {
+    var r = el('div', 'row');
+    if (emoji) r.appendChild(el('div', 'em', emoji));
+    var m = el('div', 'main'); m.appendChild(el('div', 'n', name)); if (sub) m.appendChild(el('div', 's', sub)); if (extra) m.appendChild(extra);
+    r.appendChild(m);
+    if (amount != null) r.appendChild(el('div', 'amt ' + (amountCls || ''), amount));
+    return r;
+  }
+
+  var d = decode(decodeURIComponent(location.hash.slice(1)));
+  if (!d) { document.getElementById('invalid').classList.remove('hidden'); return; }
+  var app = document.getElementById('app');
+  document.title = 'Contas · ' + d.t;
+
+  // Topo
+  var hasFund = Array.isArray(d.p);
+  var hero = el('div', 'hero');
+  var bal = hasFund ? d.c - d.f : d.g;
+  hero.appendChild(el('div', 'k', !hasFund ? '🧾 TOTAL GASTO' : bal < 0 ? '⚠️ FALTA NO CAIXA (O ORGANIZADOR ADIANTOU)' : '💰 EM CAIXA'));
+  hero.appendChild(el('div', 'v', brl(Math.abs(bal))));
+  hero.appendChild(el('div', 't', d.t));
+  hero.appendChild(el('div', 'd', '📅 ' + d.d));
+  if (hasFund) {
+    var pct = d.x > 0 ? Math.min(100, Math.round((d.c / d.x) * 100)) : 0;
+    var bar = el('div', 'bar'); var fill = el('i'); fill.style.width = pct + '%'; bar.appendChild(fill); hero.appendChild(bar);
+    hero.appendChild(el('div', 'd', 'Arrecadado ' + brl(d.c) + ' de ' + brl(d.x) + ' (' + pct + '%)'));
+  }
+  var tiles = el('div', 'tiles');
+  function tile(v, l) { var t = el('div', 'tile'); t.appendChild(el('b', '', v)); t.appendChild(el('span', '', l)); tiles.appendChild(t); }
+  tile(brl(d.g), 'gasto no total');
+  if (hasFund) tile(brl(d.f), 'pago com a vaquinha'); else tile(String(d.r.length), 'pessoas');
+  hero.appendChild(tiles);
+  app.appendChild(hero);
+
+  // Parcelas
+  if (hasFund && d.p.length) {
+    app.appendChild(el('h2', '', 'Parcelas da vaquinha'));
+    var c1 = el('div', 'card');
+    d.p.forEach(function (p) {
+      var dots = el('div', 'dots');
+      // Atrasadas = as primeiras parcelas não pagas (todas as vencidas vêm antes das futuras)
+      var lateLeft = p[3];
+      d.m.forEach(function (_, i) {
+        var paid = p[2].indexOf(i) >= 0;
+        var cls = paid ? 'p' : lateLeft-- > 0 ? 'l' : '';
+        dots.appendChild(el('i', cls));
+      });
+      var sub = brl(p[1]) + '/mês · pagou ' + p[2].length + ' de ' + d.m.length + (p[3] ? ' · ' + p[3] + ' atrasada(s)' : '');
+      c1.appendChild(row(p[3] ? '⏰' : p[2].length === d.m.length ? '✅' : '🙂', p[0], sub, null, null, dots));
+    });
+    app.appendChild(c1);
+    app.appendChild(el('p', 'note', 'Meses: ' + d.m[0] + ' a ' + d.m[d.m.length - 1] + '. Verde = pago · vermelho = atrasado.'));
+  }
+
+  // Gastos
+  app.appendChild(el('h2', '', 'Gastos (' + d.e.length + ')'));
+  var c2 = el('div', 'card');
+  if (!d.e.length) c2.appendChild(row('', 'Nenhum gasto lançado ainda', null, null));
+  d.e.forEach(function (x) { c2.appendChild(row(x[2], x[0], x[3] === 'Vaquinha' ? 'pago com a vaquinha' : 'pago por ' + x[3], brl(x[1]))); });
+  app.appendChild(c2);
+
+  // Parte de cada um
+  if (d.r.length) {
+    app.appendChild(el('h2', '', 'Parte de cada um'));
+    var c3 = el('div', 'card');
+    d.r.forEach(function (x) {
+      var net = x[2];
+      c3.appendChild(row('', x[0], 'parte ' + brl(x[1]), net > 0 ? 'recebe ' + brl(net) : net < 0 ? 'paga ' + brl(-net) : 'quite ✓', net > 0 ? 'g' : net < 0 ? 'r' : 'm'));
+    });
+    app.appendChild(c3);
+  }
+
+  // Acerto
+  if (d.s.length) {
+    var allDone = d.s.every(function (x) { return x[3] === 1; });
+    app.appendChild(el('h2', '', allDone ? 'Acerto: tudo pago 🎉' : 'Para acertar'));
+    var c4 = el('div', 'card');
+    d.s.forEach(function (x) {
+      var r = row(x[3] ? '✅' : '➡️', x[0] + ' → ' + x[1], x[3] ? 'já acertado' : 'Pix a fazer', brl(x[2]), x[3] ? 'm' : '');
+      if (x[3]) r.classList.add('done');
+      c4.appendChild(r);
+    });
+    app.appendChild(c4);
+  }
+
+  app.appendChild(el('p', 'note', 'Atualizado em ' + d.u + '. Os valores podem mudar até o fim do evento, quando todos os gastos forem lançados.'));
+  app.classList.remove('hidden');
+})();
+</script>
+</body>
+</html>
